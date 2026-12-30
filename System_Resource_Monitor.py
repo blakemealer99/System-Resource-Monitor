@@ -16,6 +16,19 @@ downloadSpeed = (network.bytes_recv - previousNetwork.bytes_recv) / elapsedTime 
 previousNetwork = network
 previousTime = currentTime
 
+previousDiskIO = psutil.disk_io_counters()
+previousDiskTime = time.perf_counter()
+
+diskIO = psutil.disk_io_counters()
+currentDiskTime = time.perf_counter()
+
+diskElapsedTime = currentDiskTime - previousDiskTime
+
+readSpeed = (diskIO.read_bytes - previousDiskIO.read_bytes) / diskElapsedTime / (1024 ** 2)
+writeSpeed = (diskIO.write_bytes - previousDiskIO.write_bytes) / diskElapsedTime / (1024 ** 2)
+
+
+
 while True:
     cpuUsage = psutil.cpu_percent(interval=1)
     ram = psutil.virtual_memory()
@@ -48,4 +61,8 @@ while True:
 
     print(f"Upload Speed: {uploadSpeed:.2f} KiB/s")
     print(f"Downlaod Speed: {downloadSpeed:.2f} Kib/s")
+    print("--------------------------------------")
+
+    print(f"Disk Read Speed: {readSpeed:.2f} MiB/s")
+    print(f"Disk Write Speed: {writeSpeed:.2f} MiB/s")
     print("--------------------------------------")
