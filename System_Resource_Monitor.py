@@ -5,27 +5,9 @@ print("System Resource Monitor")
 
 previousNetwork = psutil.net_io_counters()
 previousTime = time.perf_counter()
-network = psutil.net_io_counters()
-currentTime = time.perf_counter()
-
-elapsedTime = currentTime - previousTime
-
-uploadSpeed = (network.bytes_sent - previousNetwork.bytes_sent) / elapsedTime / 1024
-downloadSpeed = (network.bytes_recv - previousNetwork.bytes_recv) / elapsedTime / 1024
-
-previousNetwork = network
-previousTime = currentTime
 
 previousDiskIO = psutil.disk_io_counters()
 previousDiskTime = time.perf_counter()
-
-diskIO = psutil.disk_io_counters()
-currentDiskTime = time.perf_counter()
-
-diskElapsedTime = currentDiskTime - previousDiskTime
-
-readSpeed = (diskIO.read_bytes - previousDiskIO.read_bytes) / diskElapsedTime / (1024 ** 2)
-writeSpeed = (diskIO.write_bytes - previousDiskIO.write_bytes) / diskElapsedTime / (1024 ** 2)
 
 
 
@@ -45,7 +27,26 @@ while True:
     diskUsed = disk.used / (1024 ** 3)
     diskFree = disk.free / (1024 ** 3)
 
-    
+    network = psutil.net_io_counters()
+    currentTime = time.perf_counter()
+
+    elapsedTime = currentTime - previousTime
+
+    uploadSpeed = (network.bytes_sent - previousNetwork.bytes_sent) / elapsedTime / 1024
+    downloadSpeed = (network.bytes_recv - previousNetwork.bytes_recv) / elapsedTime / 1024
+
+    previousNetwork = network
+    previousTime = currentTime
+
+    diskIO = psutil.disk_io_counters()
+    currentDiskTime = time.perf_counter()
+
+    diskElapsedTime = currentDiskTime - previousDiskTime
+
+    readSpeed = (diskIO.read_bytes - previousDiskIO.read_bytes) / diskElapsedTime / (1024 ** 2)
+    writeSpeed = (diskIO.write_bytes - previousDiskIO.write_bytes) / diskElapsedTime / (1024 ** 2)
+
+
     print(f"CPU Usage: {cpuUsage}%")
     print(f"RAM Usage: {ramUsage}%")
     print(f"Used Ram: {ramUsed:.2f} GiB")
