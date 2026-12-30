@@ -20,6 +20,8 @@ while True:
     ramUsed = ram.used / (1024 ** 3)
     ramAvailable = ram.available / (1024 ** 3)
 
+    processes =[]
+
     disk = psutil.disk_usage("c:/")
 
     diskUsage = disk.percent
@@ -46,6 +48,19 @@ while True:
     readSpeed = (diskIO.read_bytes - previousDiskIO.read_bytes) / diskElapsedTime / (1024 ** 2)
     writeSpeed = (diskIO.write_bytes - previousDiskIO.write_bytes) / diskElapsedTime / (1024 ** 2)
 
+    for process in psutil.process_iter(['pid', 'name', 'memory_percent']):
+        processes.append(process.info)
+
+    processes.sort(
+        key=lambda process: process['memory_percent'] or 0, reverse=True)
+
+    print("Top 5 Processes by RAM Usage")
+
+    for process in processes[:5]:
+        memory = process['memory_percent'] or 0
+
+        print(f"{process['name']} | PID: {process['pid']} | RAM: {memory:.2f}%")
+    
 
     print(f"CPU Usage: {cpuUsage}%")
     print(f"RAM Usage: {ramUsage}%")
