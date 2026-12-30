@@ -1,6 +1,20 @@
 import psutil
+import time
 
 print("System Resource Monitor")
+
+previousNetwork = psutil.net_io_counters()
+previousTime = time.perf_counter()
+network = psutil.net_io_counters()
+currentTime = time.perf_counter()
+
+elapsedTime = currentTime - previousTime
+
+uploadSpeed = (network.bytes_sent - previousNetwork.bytes_sent) / elapsedTime / 1024
+downloadSpeed = (network.bytes_recv - previousNetwork.bytes_recv) / elapsedTime / 1024
+
+previousNetwork = network
+previousTime = currentTime
 
 while True:
     cpuUsage = psutil.cpu_percent(interval=1)
@@ -30,4 +44,8 @@ while True:
     print(f"Total Disk: {diskTotal:.2f} GiB")
     print(f"Used Disk: {diskUsed:.2f} GiB")
     print(f"Free Disk: {diskFree:.2f} Gib")
+    print("--------------------------------------")
+
+    print(f"Upload Speed: {uploadSpeed:.2f} KiB/s")
+    print(f"Downlaod Speed: {downloadSpeed:.2f} Kib/s")
     print("--------------------------------------")
