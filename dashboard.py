@@ -1,12 +1,27 @@
 import tkinter as tk
 import psutil
-
+from tkinter import ttk
 
 window = tk.Tk()
 
 window.title("Mealer Interactive - System resource Monitor")
 window.geometry("1000x700")
 window.configure(bg="#131923")
+
+style = ttk.Style()
+style.theme_use("clam")
+
+style.configure("CPU.Horizontal.TProgressbar",
+                background="#22c55e",
+                troughcolor="#131923")
+
+style.configure("RAM.Horizontal.TProgressbar",
+                background="#60a5fa",
+                troughcolor="#131923")
+
+style.configure("Disk.Horizontal.TProgressbar",
+                background="#f59e0b",
+                troughcolor="#131923")
 
 header = tk.Label(
     window, 
@@ -44,6 +59,15 @@ cpuValue = tk.Label(
 
 cpuValue.pack(pady=10)
 
+cpuBar = ttk.Progressbar(
+    cpuFrame,
+    style="CPU.Horizontal.TProgressbar", 
+    maximum=100, 
+    mode="determinate"
+)
+
+cpuBar.pack(fill="x", padx=15, pady=15)
+
 ramFrame= tk.Frame(resourceFrame, bg="#202938")
 ramFrame.pack(side="left", expand=True, fill="both", padx=5)
 
@@ -66,6 +90,15 @@ ramValue = tk.Label(
 )
 
 ramValue.pack(pady=10)
+
+ramBar = ttk.Progressbar(
+    ramFrame,
+    style="RAM.Horizontal.TProgressbar",
+    maximum=100, 
+    mode="determinate"
+)
+ramBar.pack(fill="x", padx=15, pady=15)
+
 
 diskFrame = tk.Frame(resourceFrame, bg="#202938")
 diskFrame.pack(side="left", expand=True, fill="both", padx=5)
@@ -90,6 +123,14 @@ diskValue = tk.Label(
 
 diskValue.pack(pady=10)
 
+diskBar = ttk.Progressbar(
+    diskFrame,
+    style="Disk.Horizontal.TProgressbar",
+    maximum=100,
+    mode="determinate"
+)
+diskBar.pack(fill="x", padx=15, pady=15)
+
 def updateResources():
     cpuUsage = psutil.cpu_percent(interval=None)
     ramUsage = psutil.virtual_memory().percent
@@ -98,6 +139,10 @@ def updateResources():
     cpuValue.config(text=f"{cpuUsage:.1f}%")
     ramValue.config(text=f"{ramUsage:.1f}%")
     diskValue.config(text=f"{diskUsage:.1f}%")
+    cpuBar["value"] = cpuUsage
+    ramBar["value"] = ramUsage
+    diskBar["value"] = diskUsage
+
 
     window.after(1000, updateResources)
 
