@@ -165,8 +165,12 @@ canvas.get_tk_widget().pack(fill="x", padx=20, pady=20)
 
 canvas.draw()
 
-networkFrame = tk.Frame(window, bg="#202938")
-networkFrame.pack(fill="x", padx=20, pady=5)
+activityFrame = tk.Frame(window, bg="#131923")
+activityFrame.pack(fill="x", padx=15, pady=5)
+
+networkFrame = tk.Frame(activityFrame, bg="#202938")
+networkFrame.pack(side="left", expand=True, fill="both", padx=5)
+
 
 networkTitle = tk.Label(
     networkFrame,
@@ -191,9 +195,8 @@ networkValue.pack(pady=10)
 previousNetwork = psutil.net_io_counters()
 previousNetworkTime = time.perf_counter()
 
-diskActivityFrame = tk.Frame(window,bg="#202938")
-diskActivityFrame.pack(fill="x", padx=20, pady=5)
-
+diskActivityFrame = tk.Frame(activityFrame, bg="#202938")
+diskActivityFrame.pack(side="left", expand=True, fill="both", padx=5)
 diskActivityTitle = tk.Label( 
     diskActivityFrame, 
     text="Disk Activity", 
@@ -216,6 +219,41 @@ diskActivityValue.pack(pady=10)
 
 previousDiskIO = psutil.disk_io_counters()
 previousDiskTime = time.perf_counter()
+
+processTitle = tk.Label(
+    window,
+    text="Top 5 Processes by SPU Usage", 
+    font=("Segoe UI", 16, "bold"),
+    bg="#131923",
+    fg="white"
+)
+
+processTitle.pack(pady=5)
+
+processTable = ttk.Treeview(
+    window,
+    columns=("name", "pid", "cpu", "ram"),
+    show="headings",
+    height=5
+)
+
+logicalCPUs = psutil.cpu_count(logical=True) or 1
+
+for process in psutil.process_iter(['cpu_percent']):
+    pass
+
+processTable.heading("name", text="Process Name")
+processTable.heading("pid", text="PID")
+processTable.heading("cpu", text="CPU Usage")
+processTable.heading("ram", text="RAM Usage")
+
+processTable.column("name", width=300)
+processTable.column("pid", width=100, anchor="center")
+processTable.column("cpu", width=150, anchor="center")
+processTable.column("ram", width=150, anchor="center")
+
+processTable.pack(fill="x", padx=20, pady=10)
+
 
 def updateResources():
     global previousNetwork, previousNetworkTime
@@ -265,6 +303,34 @@ def updateResources():
 
     previousNetwork=network
     previousNetworkTime=previousNetworkTime
+
+    processes = []
+
+    for process in psutil.process_iter(
+        ['pid', 'name', 'cpu_percent', 'memory_percent']
+    ):
+        if process.info['pid'] !=0:
+            processes.append(process.info)
+
+    processes.sort(
+        key=lambda process: process['cpu_percent'] or 0,
+        reverse=True
+    )
+
+    for item in processTable.get_children():
+        processTable.delete(item)
+
+    for process in processes[:5]:
+        cpu = (process['cpu_percent'] or 0) / logicalCPUs
+        ram = process['memory_percent'] or 0
+
+        processTable.insert("", "end", values=(
+            process['name'], 
+            process['pid'],
+            f"{cpu:.2f}%",
+            f"{ram:.2f}%"
+        ))
+
     window.after(1000, updateResources)
 
 
