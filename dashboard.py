@@ -1,6 +1,10 @@
 import tkinter as tk
 import psutil
 from tkinter import ttk
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from collections import deque
+
 
 window = tk.Tk()
 
@@ -130,6 +134,9 @@ diskBar = ttk.Progressbar(
     mode="determinate"
 )
 diskBar.pack(fill="x", padx=15, pady=15)
+
+cpuHistory = deque(maxlen=60)
+ramHistory = deque(maxlen=60)
 
 def updateResources():
     cpuUsage = psutil.cpu_percent(interval=None)
