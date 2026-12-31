@@ -4,7 +4,7 @@ from tkinter import ttk
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from collections import deque
-
+import time
 
 window = tk.Tk()
 
@@ -149,7 +149,7 @@ graph.set_xlim(0, 59)
 
 graph.set_ylabel("Utilization (%)", color="white")
 graph.set_xlabel("Sample", color="white")
-graph.tick_params(color="white")
+graph.tick_params(axis="both", colors="white", labelcolor="white")
 graph.grid(alpha=0.2)
 
 cpuLine, = graph.plot([], [], color="#22c55e", label="CPU")
@@ -165,7 +165,34 @@ canvas.get_tk_widget().pack(fill="x", padx=20, pady=20)
 
 canvas.draw()
 
+networkFrame = tk.Frame(window, bg="#202938")
+networkFrame.pack(fill="x", padx=20, pady=5)
+
+networkTitle = tk.Label(
+    networkFrame,
+    text="Network Activity", 
+    font=("Segoe UI", 16, "bold"), 
+    bg="#202938",
+    fg="white"
+)
+
+networkTitle.pack(pady=5)
+
+networkValue = tk.Label(
+    networkFrame,
+    text="Upload: 0.00 KiB/s | Download: 0.00 KiB/s",
+    font=("Segoe UI", 14),
+    bg="#202938",
+    fg="#60a5fa"
+)
+
+networkValue.pack(pady=10)
+
+previousNetwork = psutil.net_io_counters()
+previousNetworkTime = time.perf_counter()
+
 def updateResources():
+    global previousNetwork, previousNetworkTime
     cpuUsage = psutil.cpu_percent(interval=None)
     ramUsage = psutil.virtual_memory().percent
     diskUsage = psutil.disk_usage("c:/").percent
@@ -183,7 +210,20 @@ def updateResources():
 
     canvas.draw_idle()
 
+    network = psutil.net_io_counters()
+    currentNetworkTime = time.perf_counter()
+
+    elapsedTime = currentNetworkTime - previousNetworkTime
+    uploadSpeed = (network.bytes_sent - previousNetwork.bytes_sent) / elapsedTime /  1024
+    downloadSpeed = (network.bytes_recv - previousNetwork.bytes_recv) / elapsedTime / 1024
+    networkValue.config(
+        text=f"Uplaod: {uploadSpeed:.2f} KiB/s | Download: {downloadSpeed:.2f} KiB/s"
+    )
+
+    previousNetwork=network
+    previousNetworkTime=previousNetworkTime
     window.after(1000, updateResources)
+
 
 psutil.cpu_percent(interval=None)
 
