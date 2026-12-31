@@ -9,7 +9,8 @@ previousTime = time.perf_counter()
 previousDiskIO = psutil.disk_io_counters()
 previousDiskTime = time.perf_counter()
 
-
+for process in psutil.process_iter(['cpu_percent']):
+    pass
 
 while True:
     cpuUsage = psutil.cpu_percent(interval=1)
@@ -21,6 +22,9 @@ while True:
     ramAvailable = ram.available / (1024 ** 3)
 
     processes =[]
+
+    for process in psutil.process_iter(['pid', 'name', 'memory_percent', 'cpu_percent']):
+        processes.append(process.info)
 
     disk = psutil.disk_usage("c:/")
 
@@ -48,9 +52,6 @@ while True:
     readSpeed = (diskIO.read_bytes - previousDiskIO.read_bytes) / diskElapsedTime / (1024 ** 2)
     writeSpeed = (diskIO.write_bytes - previousDiskIO.write_bytes) / diskElapsedTime / (1024 ** 2)
 
-    for process in psutil.process_iter(['pid', 'name', 'memory_percent']):
-        processes.append(process.info)
-
     processes.sort(
         key=lambda process: process['memory_percent'] or 0, reverse=True)
 
@@ -75,6 +76,19 @@ while True:
     print(f"Free Disk: {diskFree:.2f} Gib")
     print("--------------------------------------")
 
+    processes.sort(
+        key=lambda process: process['cpu_percent'] or 0, 
+        reverse=True
+        )
+
+    print("--------------------------------------")
+    print("top 5 processes by SPU Usage")
+
+    for process in processes[:5]:
+        cpu = process['cpu_percent'] or 0
+
+        print(f"{process['name']} | PID: {process['pid']} | CPU: {cpu:.2f}%")
+
     print(f"Upload Speed: {uploadSpeed:.2f} KiB/s")
     print(f"Downlaod Speed: {downloadSpeed:.2f} Kib/s")
     print("--------------------------------------")
@@ -82,3 +96,5 @@ while True:
     print(f"Disk Read Speed: {readSpeed:.2f} MiB/s")
     print(f"Disk Write Speed: {writeSpeed:.2f} MiB/s")
     print("--------------------------------------")
+
+   
