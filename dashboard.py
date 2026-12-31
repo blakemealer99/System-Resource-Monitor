@@ -138,6 +138,33 @@ diskBar.pack(fill="x", padx=15, pady=15)
 cpuHistory = deque(maxlen=60)
 ramHistory = deque(maxlen=60)
 
+figure = Figure(figsize=(9, 3), facecolor="#131923")
+
+graph = figure.add_subplot(111)
+graph.set_facecolor("#202938")
+
+graph.set_title("CPU and RAM History", color="white")
+graph.set_ylim(0, 100)
+graph.set_xlim(0, 59)
+
+graph.set_ylabel("Utilization (%)", color="white")
+graph.set_xlabel("Sample", color="white")
+graph.tick_params(color="white")
+graph.grid(alpha=0.2)
+
+cpuLine, = graph.plot([], [], color="#22c55e", label="CPU")
+ramLine, = graph.plot([], [], color="#60a5fa", label="RAM")
+
+graph.legend()
+
+figure.tight_layout()
+
+canvas = FigureCanvasTkAgg(figure, master=window)
+
+canvas.get_tk_widget().pack(fill="x", padx=20, pady=20)
+
+canvas.draw()
+
 def updateResources():
     cpuUsage = psutil.cpu_percent(interval=None)
     ramUsage = psutil.virtual_memory().percent
@@ -149,7 +176,12 @@ def updateResources():
     cpuBar["value"] = cpuUsage
     ramBar["value"] = ramUsage
     diskBar["value"] = diskUsage
+    cpuHistory.append(cpuUsage)
+    ramHistory.append(ramUsage)
+    cpuLine.set_data(range(len(cpuHistory)), cpuHistory)
+    ramLine.set_data(range(len(ramHistory)), ramHistory)
 
+    canvas.draw_idle()
 
     window.after(1000, updateResources)
 
