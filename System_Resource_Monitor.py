@@ -12,6 +12,9 @@ previousDiskTime = time.perf_counter()
 for process in psutil.process_iter(['cpu_percent']):
     pass
 
+
+logicalCPUs = psutil.cpu_count(logical=True) or 1
+
 while True:
     cpuUsage = psutil.cpu_percent(interval=1)
     ram = psutil.virtual_memory()
@@ -24,7 +27,8 @@ while True:
     processes =[]
 
     for process in psutil.process_iter(['pid', 'name', 'memory_percent', 'cpu_percent']):
-        processes.append(process.info)
+        if process.info['pid'] !=0:
+            processes.append(process.info)
 
     disk = psutil.disk_usage("c:/")
 
@@ -85,7 +89,7 @@ while True:
     print("top 5 processes by SPU Usage")
 
     for process in processes[:5]:
-        cpu = process['cpu_percent'] or 0
+        cpu =(process['cpu_percent'] or 0)  / logicalCPUs
 
         print(f"{process['name']} | PID: {process['pid']} | CPU: {cpu:.2f}%")
 
