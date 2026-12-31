@@ -191,8 +191,35 @@ networkValue.pack(pady=10)
 previousNetwork = psutil.net_io_counters()
 previousNetworkTime = time.perf_counter()
 
+diskActivityFrame = tk.Frame(window,bg="#202938")
+diskActivityFrame.pack(fill="x", padx=20, pady=5)
+
+diskActivityTitle = tk.Label( 
+    diskActivityFrame, 
+    text="Disk Activity", 
+    font=("Segoe UI", 16, "bold"),
+    bg="#202938",
+    fg="white"
+)
+
+diskActivityTitle.pack(pady=5)
+
+diskActivityValue = tk.Label(
+    diskActivityFrame,
+    text="Read: 0.00 MiB/s | Write: 0.00 MiB/s",
+    font=("Segoe UI", 14),
+    bg="#202938",
+    fg="#f59e0b"
+)
+
+diskActivityValue.pack(pady=10)
+
+previousDiskIO = psutil.disk_io_counters()
+previousDiskTime = time.perf_counter()
+
 def updateResources():
     global previousNetwork, previousNetworkTime
+    global previousDiskIO, previousDiskTime
     cpuUsage = psutil.cpu_percent(interval=None)
     ramUsage = psutil.virtual_memory().percent
     diskUsage = psutil.disk_usage("c:/").percent
@@ -219,6 +246,22 @@ def updateResources():
     networkValue.config(
         text=f"Uplaod: {uploadSpeed:.2f} KiB/s | Download: {downloadSpeed:.2f} KiB/s"
     )
+
+    diskIO = psutil.disk_io_counters()
+    currentDiskTime = time.perf_counter()
+
+    diskElapsedTime = currentDiskTime - previousDiskTime
+
+    readSpeed = (diskIO.read_bytes - previousDiskIO.read_bytes) / diskElapsedTime / (1024 ** 2)
+
+    writeSpeed = (diskIO.write_bytes - previousDiskIO.write_bytes) / diskElapsedTime / (1024 ** 2)
+
+    diskActivityValue.config(
+        text=f"Read: {readSpeed:.2f} MiB/s | Write: {writeSpeed:.2f} MiB/s"
+    )
+
+    previousDiskIO = diskIO
+    previousDiskTime = currentDiskTime
 
     previousNetwork=network
     previousNetworkTime=previousNetworkTime
