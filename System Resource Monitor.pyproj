@@ -4,7 +4,7 @@
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>7176ff26-b5ba-44cc-8c1a-452b1446457f</ProjectGuid>
     <ProjectHome>.</ProjectHome>
-    <StartupFile>System_Resource_Monitor.py</StartupFile>
+    <StartupFile>dashboard.py</StartupFile>
     <SearchPath>
     </SearchPath>
     <WorkingDirectory>.</WorkingDirectory>
@@ -21,6 +21,7 @@
     <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="dashboard.py" />
     <Compile Include="System_Resource_Monitor.py" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
