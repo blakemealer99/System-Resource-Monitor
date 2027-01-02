@@ -1,4 +1,0 @@
-Timestamp,CPU Usage (%),Ram Usage (%),Disk Usage (%),Upload (KiB/s),Download (KiB/s),Disk Read (MiB/s),Disk Write (MiB/s),Monitor CPU (%),Monitor RAM (MiB),Sampling Interval (ms)
-2027-01-01T23:54:17.549,7.6,69.3,87.6,6.85,56.8,0.0,0.29,0.29,115.98,1000
-2027-01-01T23:54:19.692,8.1,69.3,87.6,38.38,3301.85,0.01,0.09,1.67,116.17,1000
-2027-01-01T23:54:21.824,7.2,69.3,87.6,0.12,367.68,0.0,0.11,1.83,116.24,1000

@@ -62,6 +62,45 @@ window.bind_all("<MouseWheel>", scrollDashboard)
 style = ttk.Style()
 style.theme_use("clam")
 
+style.configure(
+    "Dashboard.Vertical.TScrollbar",
+    background="#64748b",
+    troughcolor="#202938",
+    boardercolor="#131923",
+    lightcolor="#64748b",
+    darkcolor="#64748b",
+    arrowsize=12,
+    gripcount=0,
+    borderwidth=0
+    )
+
+style.layout(
+    "Dashboard.Vertical.TScrollbar",
+    [
+        ("Vertical.Scrollbar.trough",{
+            "sticky":"ns",
+            "children": [
+                ("Vertical.Scrollbar.thumb",{
+                 "expand": 1,
+                 "sticky": "nswe"
+                })
+            ]
+        })
+    ]
+)
+
+style.map(
+    "Dashboard.Vertical.TScrollbar",
+    background=[
+        ("pressed", "#60a5fa"),
+        ("active", "#94a3b8")
+    ]
+)
+
+scrollBar.configure(
+    style="Dashboard.Vertical.TScrollbar"
+    )
+
 style.configure("CPU.Horizontal.TProgressbar",
                 background="#22c55e",
                 troughcolor="#131923")
