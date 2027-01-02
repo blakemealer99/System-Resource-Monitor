@@ -16,6 +16,49 @@ window.title("Mealer Interactive - System resource Monitor")
 window.geometry("1000x700")
 window.configure(bg="#131923")
 
+scrollBar = ttk.Scrollbar(window, orient="vertical")
+scrollBar. pack(side="right", fill="y")
+
+scrollCanvas = tk.Canvas(
+    window,
+    bg="#131923",
+    highlightthickness=0,
+    yscrollcommand=scrollBar.set
+)
+
+scrollCanvas.pack(side="left", fill="both", expand=True)
+
+scrollBar.config(command=scrollCanvas.yview)
+
+contentFrame = tk.Frame(scrollCanvas, bg="#131923")
+
+contentWindow = scrollCanvas.create_window(
+    (0, 0),
+    window=contentFrame,
+    anchor="nw"
+    )
+
+contentFrame.bind(
+    "<Configure>",
+    lambda event: scrollCanvas.configure(
+        scrollregion=scrollCanvas.bbox("all")
+        )
+    )
+
+scrollCanvas.bind(
+    "<Configure>",
+   lambda event: scrollCanvas.itemconfigure(
+       contentWindow, width=event.width
+       )
+   )
+
+def scrollDashboard(event):
+    scrollCanvas.yview_scroll(
+        int(-event.delta / 120), "units"
+    )
+
+window.bind_all("<MouseWheel>", scrollDashboard)
+
 style = ttk.Style()
 style.theme_use("clam")
 
@@ -49,7 +92,7 @@ style.configure(
 
 
 header = tk.Label(
-    window, 
+    contentFrame, 
     text="System Resource Monitor", 
     font=("Segoe UI", 24, "bold"), 
     bg="#131923", 
@@ -58,7 +101,7 @@ header = tk.Label(
 
 header.pack(pady=20)
 
-resourceFrame = tk.Frame(window, bg="#131923")
+resourceFrame = tk.Frame(contentFrame, bg="#131923")
 resourceFrame.pack(fill="x", padx=20)
 
 cpuFrame = tk.Frame(resourceFrame, bg="#202938")
@@ -180,13 +223,13 @@ graph.legend()
 
 figure.tight_layout()
 
-canvas = FigureCanvasTkAgg(figure, master=window)
+canvas = FigureCanvasTkAgg(figure, master=contentFrame)
 
 canvas.get_tk_widget().pack(fill="x", padx=20, pady=20)
 
 canvas.draw()
 
-activityFrame = tk.Frame(window, bg="#131923")
+activityFrame = tk.Frame(contentFrame, bg="#131923")
 activityFrame.pack(fill="x", padx=15, pady=5)
 
 networkFrame = tk.Frame(activityFrame, bg="#202938")
@@ -242,7 +285,7 @@ previousDiskIO = psutil.disk_io_counters()
 previousDiskTime = time.perf_counter()
 
 processTitle = tk.Label(
-    window,
+    contentFrame,
     text="Top 5 Processes by PU Usage", 
     font=("Segoe UI", 16, "bold"),
     bg="#131923",
@@ -254,7 +297,7 @@ processTitle.pack(pady=5)
 sortMode = tk.StringVar(value="CPU")
 
 processTable = ttk.Treeview(
-    window,
+    contentFrame,
     columns=("name", "pid", "cpu", "ram"),
     show="headings",
     height=5,
