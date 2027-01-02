@@ -5,6 +5,10 @@ from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from collections import deque
 import time
+import csv
+from datetime import datetime
+from pathlib import Path
+
 
 window = tk.Tk()
 
@@ -276,6 +280,23 @@ processTable.heading(
     command=lambda: sortMode.set("RAM")
 )
 
+logPath =Path(__file__).with_name(
+        f"resource_log_{datetime.now():%Y%m%d_%H%M%S}.csv"
+        )
+
+with logPath.open("w",newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+
+        writer.writerow([
+            "Timestamp",
+            "CPU Usage (%)",
+            "Ram Usage (%)",
+            "Disk Usage (%)",
+            "Upload (KiB/s)",
+            "Download (KiB/s)",
+            "Disk Read (MiB/s)",
+            "Disk Write (MiB/s)"
+            ])
 
 processTable.column("name", width=300)
 processTable.column("pid", width=100, anchor="center")
@@ -371,7 +392,19 @@ def updateResources():
             f"{ram:.2f}%"
         ))
 
+        with logPath.open("a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
 
+            writer.writerow([
+                datetime.now().isoformat(timespec="milliseconds"),
+                round(cpuUsage, 2),
+                round(ramUsage, 2),
+                round(diskUsage, 2),
+                round(uploadSpeed, 2),
+                round(downloadSpeed, 2),
+                round(readSpeed, 2),
+                round(writeSpeed, 2),
+                ])
 
     window.after(1000, updateResources)
 
