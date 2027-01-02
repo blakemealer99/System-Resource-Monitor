@@ -253,7 +253,8 @@ processTable = ttk.Treeview(
     window,
     columns=("name", "pid", "cpu", "ram"),
     show="headings",
-    height=5
+    height=5,
+    style="Process.Treeview"
 )
 
 logicalCPUs = psutil.cpu_count(logical=True) or 1
