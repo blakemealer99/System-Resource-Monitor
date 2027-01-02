@@ -295,7 +295,10 @@ with logPath.open("w",newline="", encoding="utf-8") as file:
             "Upload (KiB/s)",
             "Download (KiB/s)",
             "Disk Read (MiB/s)",
-            "Disk Write (MiB/s)"
+            "Disk Write (MiB/s)",
+            "Monitor CPU (%)",
+            "Monitor RAM (MiB)",
+            "Sampling Interval (ms)"
             ])
 
 processTable.column("name", width=300)
@@ -305,6 +308,10 @@ processTable.column("ram", width=150, anchor="center")
 
 processTable.pack(fill="x", padx=20, pady=10)
 
+monitorProcess = psutil.Process()
+monitorProcess.cpu_percent(interval=None)
+
+sampleInterval = 1000
 
 def updateResources():
     global previousNetwork, previousNetworkTime
@@ -323,6 +330,8 @@ def updateResources():
     ramHistory.append(ramUsage)
     cpuLine.set_data(range(len(cpuHistory)), cpuHistory)
     ramLine.set_data(range(len(ramHistory)), ramHistory)
+    monitorCPU = monitorProcess.cpu_percent(interval=None) / logicalCPUs
+    monitorRAM = monitorProcess.memory_info().rss / (1024 ** 2)
 
     canvas.draw_idle()
 
@@ -392,21 +401,24 @@ def updateResources():
             f"{ram:.2f}%"
         ))
 
-        with logPath.open("a", newline="", encoding="utf-8") as file:
-            writer = csv.writer(file)
+    with logPath.open("a", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
 
-            writer.writerow([
-                datetime.now().isoformat(timespec="milliseconds"),
-                round(cpuUsage, 2),
-                round(ramUsage, 2),
-                round(diskUsage, 2),
-                round(uploadSpeed, 2),
-                round(downloadSpeed, 2),
-                round(readSpeed, 2),
-                round(writeSpeed, 2),
-                ])
+        writer.writerow([
+            datetime.now().isoformat(timespec="milliseconds"),
+            round(cpuUsage, 2),
+            round(ramUsage, 2),
+            round(diskUsage, 2),
+            round(uploadSpeed, 2),
+            round(downloadSpeed, 2),
+            round(readSpeed, 2),
+            round(writeSpeed, 2),
+            round(monitorCPU, 2),
+            round(monitorRAM, 2),
+            sampleInterval
+            ])
 
-    window.after(1000, updateResources)
+    window.after(sampleInterval, updateResources)
 
 
 psutil.cpu_percent(interval=None)
