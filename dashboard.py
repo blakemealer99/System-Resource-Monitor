@@ -27,6 +27,23 @@ style.configure("Disk.Horizontal.TProgressbar",
                 background="#f59e0b",
                 troughcolor="#131923")
 
+style.configure(
+    "Process.Treeview",
+    background="#202938",
+    foreground="white",
+    fieldbackground="#202938",
+    rowheight=25,
+    font=("Segoe UI", 10)
+)
+
+style.configure(
+    "Process.Treeview.Heading",
+     background="#334155",
+     foreground="white",
+     font=("Segoe UI", 11, "bold")
+)
+
+
 header = tk.Label(
     window, 
     text="System Resource Monitor", 
@@ -222,13 +239,15 @@ previousDiskTime = time.perf_counter()
 
 processTitle = tk.Label(
     window,
-    text="Top 5 Processes by SPU Usage", 
+    text="Top 5 Processes by PU Usage", 
     font=("Segoe UI", 16, "bold"),
     bg="#131923",
     fg="white"
 )
 
 processTitle.pack(pady=5)
+
+sortMode = tk.StringVar(value="CPU")
 
 processTable = ttk.Treeview(
     window,
@@ -244,8 +263,18 @@ for process in psutil.process_iter(['cpu_percent']):
 
 processTable.heading("name", text="Process Name")
 processTable.heading("pid", text="PID")
-processTable.heading("cpu", text="CPU Usage")
-processTable.heading("ram", text="RAM Usage")
+processTable.heading(
+    "cpu",
+    text="CPU Usage",
+    command=lambda: sortMode.set("CPU")
+)
+
+processTable.heading(
+    "ram",
+    text="RAM Usage",
+    command=lambda: sortMode.set("RAM")
+)
+
 
 processTable.column("name", width=300)
 processTable.column("pid", width=100, anchor="center")
@@ -302,7 +331,7 @@ def updateResources():
     previousDiskTime = currentDiskTime
 
     previousNetwork=network
-    previousNetworkTime=previousNetworkTime
+    previousNetworkTime=currentNetworkTime
 
     processes = []
 
@@ -312,10 +341,20 @@ def updateResources():
         if process.info['pid'] !=0:
             processes.append(process.info)
 
+    if sortMode.get() == "CPU":
+        sortKey = "cpu_percent"
+    else:
+        sortKey = "memory_percent"
+
     processes.sort(
         key=lambda process: process['cpu_percent'] or 0,
         reverse=True
     )
+
+    processTitle.config(
+        text=f"Top 5 Processes by {sortMode.get()} Usage"
+        )
+
 
     for item in processTable.get_children():
         processTable.delete(item)
@@ -330,6 +369,8 @@ def updateResources():
             f"{cpu:.2f}%",
             f"{ram:.2f}%"
         ))
+
+
 
     window.after(1000, updateResources)
 
